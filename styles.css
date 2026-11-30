@@ -663,10 +663,28 @@ footer {
     width: min(100% - 28px, 1040px);
   }
 
+  body {
+    font-size: 16px;
+  }
+
   .site-header {
     height: 68px;
     margin-top: 12px;
     padding: 0 13px;
+  }
+
+  .brand-name {
+    font-size: 17px;
+  }
+
+  .brand-club {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+  }
+
+  .connection-status {
+    padding: 8px 9px;
+    font-size: 11px;
   }
 
   main {
@@ -684,9 +702,127 @@ footer {
     height: 320px;
   }
 
-  .connection-status {
-    padding: 8px 9px;
-    font-size: 10px;
+  .intro .eyebrow,
+  .panel .eyebrow {
+    font-size: 11px;
+  }
+
+  .intro h1 {
+    font-size: clamp(36px, 9vw, 46px);
+  }
+
+  .intro > p:last-child {
+    font-size: 16px;
+  }
+
+  .panel {
+    padding: 22px 17px;
+  }
+
+  .panel-heading h2 {
+    font-size: 23px;
+  }
+
+  .panel-heading {
+    margin-bottom: 20px;
+  }
+
+  label {
+    font-size: 14px;
+  }
+
+  input[type="email"],
+  input[type="password"],
+  select {
+    min-height: 52px;
+    font-size: 16px;
+  }
+
+  .button {
+    min-height: 48px;
+    font-size: 14px;
+  }
+
+  .skill-details {
+    padding: 18px 14px;
+  }
+
+  .skill-details-heading h3 {
+    font-size: 20px;
+  }
+
+  .max-score {
+    font-size: 12px;
+  }
+
+  .skill-description {
+    font-size: 15px;
+  }
+
+  .score-item legend {
+    font-size: 14px;
+  }
+
+  .score-option span {
+    min-height: 46px;
+    font-size: 13px;
+  }
+
+  .score-total {
+    font-size: 14px;
+  }
+
+  .score-total strong {
+    font-size: 17px;
+  }
+
+  .message,
+  .fine-print,
+  .history-count {
+    font-size: 13px;
+  }
+
+  .filter-row select {
+    min-height: 48px;
+    font-size: 14px;
+  }
+
+  th,
+  td {
+    font-size: 13px;
+  }
+
+  th {
+    font-size: 11px;
+  }
+
+  .score-breakdown {
+    font-size: 12px;
+  }
+
+  .date-cell {
+    font-size: 12px;
+  }
+
+  .updated-note {
+    font-size: 11px;
+  }
+
+  .button-small {
+    min-height: 40px;
+    font-size: 13px;
+  }
+
+  footer {
+    font-size: 12px;
+  }
+
+  .history-dialog {
+    padding: 20px 16px;
+  }
+
+  .history-change p {
+    font-size: 14px;
   }
 
   .selection-grid,
