@@ -674,17 +674,17 @@ footer {
   }
 
   .brand-name {
-    font-size: 17px;
+    font-size: 18px;
   }
 
   .brand-club {
-    font-size: 10px;
+    font-size: 11px;
     letter-spacing: 0.08em;
   }
 
   .connection-status {
-    padding: 8px 9px;
-    font-size: 11px;
+    padding: 8px 10px;
+    font-size: 12px;
   }
 
   main {
@@ -704,15 +704,15 @@ footer {
 
   .intro .eyebrow,
   .panel .eyebrow {
-    font-size: 11px;
+    font-size: 12px;
   }
 
   .intro h1 {
-    font-size: clamp(36px, 9vw, 46px);
+    font-size: clamp(40px, 10vw, 50px);
   }
 
   .intro > p:last-child {
-    font-size: 16px;
+    font-size: 18px;
   }
 
   .panel {
@@ -720,7 +720,7 @@ footer {
   }
 
   .panel-heading h2 {
-    font-size: 23px;
+    font-size: 26px;
   }
 
   .panel-heading {
@@ -728,19 +728,19 @@ footer {
   }
 
   label {
-    font-size: 14px;
+    font-size: 16px;
   }
 
   input[type="email"],
   input[type="password"],
   select {
-    min-height: 52px;
-    font-size: 16px;
+    min-height: 56px;
+    font-size: 18px;
   }
 
   .button {
-    min-height: 48px;
-    font-size: 14px;
+    min-height: 52px;
+    font-size: 16px;
   }
 
   .skill-details {
@@ -748,73 +748,74 @@ footer {
   }
 
   .skill-details-heading h3 {
-    font-size: 20px;
+    font-size: 22px;
   }
 
   .max-score {
-    font-size: 12px;
+    font-size: 14px;
   }
 
   .skill-description {
-    font-size: 15px;
+    font-size: 17px;
+    line-height: 1.65;
   }
 
   .score-item legend {
-    font-size: 14px;
+    font-size: 16px;
   }
 
   .score-option span {
-    min-height: 46px;
-    font-size: 13px;
+    min-height: 52px;
+    font-size: 15px;
   }
 
   .score-total {
-    font-size: 14px;
+    font-size: 16px;
   }
 
   .score-total strong {
-    font-size: 17px;
+    font-size: 19px;
   }
 
   .message,
   .fine-print,
   .history-count {
-    font-size: 13px;
+    font-size: 15px;
   }
 
   .filter-row select {
-    min-height: 48px;
-    font-size: 14px;
+    min-height: 52px;
+    font-size: 16px;
   }
 
   th,
   td {
-    font-size: 13px;
+    font-size: 14px;
   }
 
   th {
-    font-size: 11px;
+    font-size: 12px;
   }
 
   .score-breakdown {
-    font-size: 12px;
-  }
-
-  .date-cell {
-    font-size: 12px;
-  }
-
-  .updated-note {
-    font-size: 11px;
-  }
-
-  .button-small {
-    min-height: 40px;
     font-size: 13px;
   }
 
-  footer {
+  .date-cell {
+    font-size: 13px;
+  }
+
+  .updated-note {
     font-size: 12px;
+  }
+
+  .button-small {
+    min-height: 44px;
+    font-size: 14px;
+  }
+
+  footer {
+    font-size: 14px;
   }
 
   .history-dialog {
@@ -822,7 +823,7 @@ footer {
   }
 
   .history-change p {
-    font-size: 14px;
+    font-size: 15px;
   }
 
   .selection-grid,
