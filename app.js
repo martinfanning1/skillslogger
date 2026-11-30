@@ -1,6 +1,7 @@
 const CONFIG = window.SKILLS_LOGGER_CONFIG ?? {};
 const SESSION_KEY = "gaa-skills-logger-session";
 const PAGE_SIZE = 1000;
+const CLEAR_CONFIRMATION_TEXT = "CLEAR ALL SCORES";
 
 const SKILLS = {
   dribble: {
@@ -34,12 +35,21 @@ const SKILLS = {
 
 const elements = {
   appPanel: document.querySelector("#app-panel"),
+  adminPanel: document.querySelector("#admin-panel"),
   authMessage: document.querySelector("#auth-message"),
   assessmentForm: document.querySelector("#assessment-form"),
+  cancelClearDataButton: document.querySelector("#cancel-clear-data-button"),
+  cancelClearDataTop: document.querySelector("#cancel-clear-data-top"),
   cancelEditButton: document.querySelector("#cancel-edit-button"),
+  clearDataButton: document.querySelector("#clear-data-button"),
+  clearDataConfirmation: document.querySelector("#clear-data-confirmation"),
+  clearDataDialog: document.querySelector("#clear-data-dialog"),
+  clearDataExportButton: document.querySelector("#clear-data-export-button"),
+  clearDataMessage: document.querySelector("#clear-data-message"),
   configNotice: document.querySelector("#config-notice"),
   connectionStatus: document.querySelector("#connection-status"),
   closeHistoryButton: document.querySelector("#close-history-button"),
+  confirmClearDataButton: document.querySelector("#confirm-clear-data-button"),
   email: document.querySelector("#email"),
   exportButton: document.querySelector("#export-button"),
   historyBody: document.querySelector("#history-body"),
@@ -70,6 +80,7 @@ const elements = {
 let assessments = [];
 let editingAssessmentId = null;
 let editingAssessmentRevision = null;
+let clearDataBackupDownloaded = false;
 
 function configured() {
   return Boolean(CONFIG.supabaseUrl?.trim() && CONFIG.supabaseAnonKey?.trim());
@@ -479,6 +490,12 @@ async function loadAppData() {
   setMessage(elements.historyMessage, "");
   await loadPlayers();
   await loadAssessments();
+  await loadAdminControls();
+}
+
+async function loadAdminControls() {
+  const admins = await databaseRequest("skill_logger_admins?select=user_id&limit=1");
+  elements.adminPanel.hidden = admins.length === 0;
 }
 
 function setBusy(button, busy, busyText, readyText) {
@@ -488,9 +505,6 @@ function setBusy(button, busy, busyText, readyText) {
 
 function buildCsv(rows) {
   const headers = [
-    "id",
-    "created_at",
-    "updated_at",
     "player_name",
     "skill",
     "score_1_label",
@@ -499,15 +513,21 @@ function buildCsv(rows) {
     "score_2",
     "total_points",
     "max_points",
+    "success_rate_percent",
+    "id",
+    "created_at",
+    "updated_at",
   ];
   const quote = (value) => `"${String(value ?? "").replaceAll('"', '""')}"`;
   const lines = rows.map((row) => {
     const skill = SKILLS[row.skill_id];
     const fields = skill?.scoreFields ?? [];
+    const totalPoints = Number(row.total_points);
+    const maxPoints = Number(row.max_points);
+    const successRate = Number.isFinite(totalPoints) && Number.isFinite(maxPoints) && maxPoints > 0
+      ? `${Number(((totalPoints / maxPoints) * 100).toFixed(2))}%`
+      : "";
     return [
-      row.id,
-      row.created_at,
-      row.updated_at,
       row.player_name,
       skill?.name ?? row.skill_id,
       fields[0]?.label ?? "",
@@ -516,6 +536,10 @@ function buildCsv(rows) {
       row.scores?.[fields[1]?.key] ?? "",
       row.total_points,
       row.max_points,
+      successRate,
+      row.id,
+      row.created_at,
+      row.updated_at,
     ].map(quote).join(",");
   });
   return [headers.map(quote).join(","), ...lines].join("\r\n");
@@ -538,6 +562,71 @@ async function exportAllAssessments() {
   link.click();
   URL.revokeObjectURL(url);
   return rows.length;
+}
+
+function updateClearDataConfirmation() {
+  elements.confirmClearDataButton.disabled = !clearDataBackupDownloaded
+    || elements.clearDataConfirmation.value.trim() !== CLEAR_CONFIRMATION_TEXT;
+}
+
+function openClearDataDialog() {
+  clearDataBackupDownloaded = false;
+  elements.clearDataConfirmation.value = "";
+  elements.clearDataExportButton.disabled = false;
+  elements.confirmClearDataButton.disabled = true;
+  elements.cancelClearDataButton.disabled = false;
+  elements.cancelClearDataTop.disabled = false;
+  setMessage(elements.clearDataMessage, "");
+  elements.clearDataDialog.showModal();
+}
+
+async function downloadClearDataBackup() {
+  setMessage(elements.clearDataMessage, "");
+  setBusy(elements.clearDataExportButton, true, "Preparing backup…", "Download CSV backup");
+  try {
+    const count = await exportAllAssessments();
+    clearDataBackupDownloaded = true;
+    setMessage(elements.clearDataMessage, `Backup downloaded with ${count} assessment${count === 1 ? "" : "s"}.`, "success");
+    updateClearDataConfirmation();
+  } catch (error) {
+    setMessage(elements.clearDataMessage, error.message, "error");
+  } finally {
+    setBusy(elements.clearDataExportButton, false, "Preparing backup…", "Download CSV backup");
+    updateClearDataConfirmation();
+  }
+}
+
+async function clearAllAssessments() {
+  if (!clearDataBackupDownloaded || elements.clearDataConfirmation.value.trim() !== CLEAR_CONFIRMATION_TEXT) return;
+
+  setMessage(elements.clearDataMessage, "");
+  setBusy(elements.confirmClearDataButton, true, "Clearing…", "Delete all scores");
+  elements.clearDataExportButton.disabled = true;
+  elements.cancelClearDataButton.disabled = true;
+  elements.cancelClearDataTop.disabled = true;
+  try {
+    const result = await databaseRequest("rpc/clear_skill_assessments", {
+      method: "POST",
+      body: JSON.stringify({}),
+    });
+    const deletedCount = Number(result);
+    assessments = [];
+    stopEditing();
+    renderHistory();
+    elements.clearDataDialog.close();
+    const message = Number.isInteger(deletedCount) && deletedCount >= 0
+      ? `Cleared ${deletedCount} assessment${deletedCount === 1 ? "" : "s"} and their edit history.`
+      : "All assessments and their edit history were cleared.";
+    setMessage(elements.historyMessage, message, "success");
+  } catch (error) {
+    setMessage(elements.clearDataMessage, error.message, "error");
+  } finally {
+    setBusy(elements.confirmClearDataButton, false, "Clearing…", "Delete all scores");
+    elements.clearDataExportButton.disabled = false;
+    elements.cancelClearDataButton.disabled = false;
+    elements.cancelClearDataTop.disabled = false;
+    updateClearDataConfirmation();
+  }
 }
 
 elements.loginForm.addEventListener("submit", async (event) => {
@@ -605,6 +694,12 @@ elements.playerFilter.addEventListener("change", renderHistory);
 elements.skillFilter.addEventListener("change", renderHistory);
 elements.cancelEditButton.addEventListener("click", stopEditing);
 elements.closeHistoryButton.addEventListener("click", () => elements.historyDialog.close());
+elements.clearDataButton.addEventListener("click", openClearDataDialog);
+elements.cancelClearDataButton.addEventListener("click", () => elements.clearDataDialog.close());
+elements.cancelClearDataTop.addEventListener("click", () => elements.clearDataDialog.close());
+elements.clearDataConfirmation.addEventListener("input", updateClearDataConfirmation);
+elements.clearDataExportButton.addEventListener("click", downloadClearDataBackup);
+elements.confirmClearDataButton.addEventListener("click", clearAllAssessments);
 
 elements.assessmentForm.addEventListener("submit", async (event) => {
   event.preventDefault();

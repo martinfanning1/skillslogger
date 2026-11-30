@@ -247,6 +247,7 @@ label {
 
 input[type="email"],
 input[type="password"],
+input[type="text"],
 select {
   width: 100%;
   min-height: 46px;
@@ -293,6 +294,15 @@ button:focus-visible {
 
 .button-primary:hover:not(:disabled) {
   background: #0d5c2e;
+}
+
+.button-danger {
+  background: #a43832;
+  color: #fff;
+}
+
+.button-danger:hover:not(:disabled) {
+  background: #812a26;
 }
 
 .button-secondary {
@@ -481,6 +491,32 @@ button:focus-visible {
   padding-bottom: 18px;
 }
 
+.admin-panel {
+  border-top-color: #a43832;
+}
+
+.admin-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.admin-tools h2 {
+  margin: 0;
+  color: var(--black);
+  font-size: 19px;
+  letter-spacing: -0.03em;
+}
+
+.admin-description {
+  max-width: 600px;
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
 .history-heading {
   align-items: center;
   margin-bottom: 19px;
@@ -606,6 +642,35 @@ td:first-child {
 .history-dialog-heading h2 {
   margin: 0;
   font-size: 20px;
+}
+
+.clear-data-warning {
+  margin: 0 0 18px;
+  color: #852d28;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.clear-data-backup {
+  margin-bottom: 18px;
+  padding: 14px;
+  border: 1px solid #d5e8da;
+  border-radius: 10px;
+  background: var(--green-50);
+}
+
+.clear-data-backup .fine-print {
+  margin-bottom: 0;
+  line-height: 1.5;
+}
+
+.clear-data-dialog > label {
+  margin-bottom: 14px;
+}
+
+.clear-data-actions {
+  justify-content: flex-end;
+  margin-top: 18px;
 }
 
 .history-change {
@@ -837,6 +902,11 @@ footer {
 
   .history-heading {
     align-items: flex-start;
+  }
+
+  .admin-tools {
+    align-items: stretch;
+    flex-direction: column;
   }
 
   .form-footer {
