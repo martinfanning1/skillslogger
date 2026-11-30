@@ -84,6 +84,47 @@ create policy "Signed-in assessors can view players"
 
 grant select on public.players to authenticated;
 
+create table if not exists public.skill_logger_admins (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+
+alter table public.skill_logger_admins enable row level security;
+
+drop policy if exists "Users can view their own admin status" on public.skill_logger_admins;
+create policy "Users can view their own admin status"
+  on public.skill_logger_admins for select to authenticated
+  using (user_id = auth.uid());
+
+revoke all on public.skill_logger_admins from public, anon, authenticated;
+grant select on public.skill_logger_admins to authenticated;
+
+create or replace function public.clear_skill_assessments()
+returns integer
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  deleted_count integer;
+begin
+  if auth.uid() is null or not exists (
+    select 1
+    from public.skill_logger_admins
+    where user_id = auth.uid()
+  ) then
+    raise exception 'Administrator access is required to clear assessments.';
+  end if;
+
+  delete from public.skill_assessments;
+  get diagnostics deleted_count = row_count;
+  return deleted_count;
+end;
+$$;
+
+revoke all on function public.clear_skill_assessments() from public, anon, authenticated;
+grant execute on function public.clear_skill_assessments() to authenticated;
+
 create or replace function public.set_skill_assessment_updated_at()
 returns trigger
 language plpgsql
