@@ -1,6 +1,6 @@
 # GAA Skills Logger
 
-A mobile-friendly, static web app for recording the St Pats Donabate GAA skills assessments. It can be hosted on GitHub Pages; Supabase provides the shared database and assessor sign-in.
+A mobile-friendly, static web app for recording GAA skills assessments. It can be hosted on GitHub Pages; Supabase provides the shared database and assessor sign-in.
 
 ## Assessment format
 
