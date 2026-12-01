@@ -84,23 +84,11 @@ select {
   font-weight: 700;
 }
 
-.brand-name,
-.brand-club {
-  display: block;
-}
-
 .brand-name {
+  display: block;
   font-size: 16px;
   font-weight: 750;
   letter-spacing: -0.02em;
-}
-
-.brand-club {
-  margin-top: 3px;
-  color: #9ce8b3;
-  font-size: 9px;
-  font-weight: 750;
-  letter-spacing: 0.12em;
 }
 
 .connection-status {
@@ -740,11 +728,6 @@ footer {
 
   .brand-name {
     font-size: 18px;
-  }
-
-  .brand-club {
-    font-size: 11px;
-    letter-spacing: 0.08em;
   }
 
   .connection-status {
