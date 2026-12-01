@@ -760,6 +760,13 @@ button:focus-visible {
   line-height: 1.5;
 }
 
+.admin-actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
 .history-heading {
   align-items: center;
   margin-bottom: 19px;
@@ -1192,6 +1199,11 @@ footer {
   .admin-tools {
     align-items: stretch;
     flex-direction: column;
+  }
+
+  .admin-actions {
+    display: grid;
+    grid-template-columns: 1fr;
   }
 
   .form-footer {

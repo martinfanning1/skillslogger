@@ -493,9 +493,13 @@ async function loadAppData() {
   await loadAdminControls();
 }
 
-async function loadAdminControls() {
+async function isCurrentUserAdmin() {
   const admins = await databaseRequest("skill_logger_admins?select=user_id&limit=1");
-  elements.adminPanel.hidden = admins.length === 0;
+  return admins.length > 0;
+}
+
+async function loadAdminControls() {
+  elements.adminPanel.hidden = !(await isCurrentUserAdmin());
 }
 
 function setBusy(button, busy, busyText, readyText) {
@@ -546,6 +550,10 @@ function buildCsv(rows) {
 }
 
 async function exportAllAssessments() {
+  if (!(await isCurrentUserAdmin())) {
+    throw new Error("CSV export is available to administrator accounts only.");
+  }
+
   const rows = [];
   for (let offset = 0; ; offset += PAGE_SIZE) {
     const page = await databaseRequest(
