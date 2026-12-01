@@ -2,6 +2,8 @@
 
 A mobile-friendly, static web app for recording GAA skills assessments. It can be hosted on GitHub Pages; Supabase provides the shared database and assessor sign-in.
 
+The coach-facing [How to use guide](./how-to.html) includes illustrated steps for recording, filtering, correcting, and exporting results.
+
 ## Assessment format
 
 - **Dribble:** record whether the player dribbled out correctly and returned correctly (1 point each).
