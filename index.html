@@ -6,9 +6,9 @@
     <meta name="theme-color" content="#101511">
     <meta name="description" content="Record and export GAA skills challenge assessments.">
     <title>GAA Skills Logger</title>
-    <link rel="stylesheet" href="./styles.css?v=how-to-1">
+    <link rel="stylesheet" href="./styles.css?v=admin-export-1">
     <script src="./config.js"></script>
-    <script type="module" src="./app.js?v=how-to-1"></script>
+    <script type="module" src="./app.js?v=admin-export-1"></script>
   </head>
   <body>
     <div class="page-shell">
@@ -114,7 +114,6 @@
                 <h2 id="history-title">Recent assessments</h2>
                 <p class="history-count" id="history-count">Loading scores…</p>
               </div>
-              <button class="button button-secondary" id="export-button" type="button">Export CSV</button>
             </div>
 
             <div class="filter-row">
@@ -154,10 +153,13 @@
             <div class="admin-tools">
               <div>
                 <p class="eyebrow">Admin only</p>
-                <h2 id="admin-title">Reset assessment data</h2>
-                <p class="admin-description">Permanently remove every score and its edit history. The player roster will remain.</p>
+                <h2 id="admin-title">Admin tools</h2>
+                <p class="admin-description">Export the assessment data or reset scores before a new challenge session.</p>
               </div>
-              <button class="button button-danger" id="clear-data-button" type="button">Clear all scores</button>
+              <div class="admin-actions">
+                <button class="button button-secondary" id="export-button" type="button">Export CSV</button>
+                <button class="button button-danger" id="clear-data-button" type="button">Clear all scores</button>
+              </div>
             </div>
           </section>
         </div>

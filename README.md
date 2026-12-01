@@ -2,7 +2,7 @@
 
 A mobile-friendly, static web app for recording GAA skills assessments. It can be hosted on GitHub Pages; Supabase provides the shared database and assessor sign-in.
 
-The coach-facing [How to use guide](./how-to.html) includes illustrated steps for recording, filtering, correcting, and exporting results.
+The coach-facing [How to use guide](./how-to.html) includes illustrated steps for recording, filtering, correcting, and exporting results. CSV export and score reset controls are shown only to administrator accounts.
 
 ## Assessment format
 
@@ -10,7 +10,7 @@ The coach-facing [How to use guide](./how-to.html) includes illustrated steps fo
 - **Ground Strike – Stationary Position:** record two attempts (1 point for each goal).
 - **Chest Catch:** record two attempts (1 point for each catch).
 
-Each assessment is saved with the player, skill, score breakdown, total, and timestamp. Coaches can edit a recorded assessment; every change keeps the before-and-after values, time, and account in a viewable audit history. If two coaches edit the same assessment at once, the app detects the conflict rather than silently overwriting the first change. Use **Export CSV** to download the complete current dataset for importing into another system. The CSV includes a `success_rate_percent` column, calculated as total points divided by maximum points (for example, `1 / 2` exports as `50%`).
+Each assessment is saved with the player, skill, score breakdown, total, and timestamp. Coaches can edit a recorded assessment; every change keeps the before-and-after values, time, and account in a viewable audit history. If two coaches edit the same assessment at once, the app detects the conflict rather than silently overwriting the first change. An administrator can use **Export CSV** to download the complete current dataset for importing into another system. The CSV includes a `success_rate_percent` column, calculated as total points divided by maximum points (for example, `1 / 2` exports as `50%`).
 
 ## Set up the shared database
 
