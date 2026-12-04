@@ -6,9 +6,9 @@
     <meta name="theme-color" content="#101511">
     <meta name="description" content="Record and export GAA skills challenge assessments.">
     <title>GAA Skills Logger</title>
-    <link rel="stylesheet" href="./styles.css?v=admin-export-1">
+    <link rel="stylesheet" href="./styles.css?v=football-skills-1">
     <script src="./config.js"></script>
-    <script type="module" src="./app.js?v=admin-export-1"></script>
+    <script type="module" src="./app.js?v=football-skills-1"></script>
   </head>
   <body>
     <div class="page-shell">
@@ -68,6 +68,12 @@
             <form id="assessment-form">
               <div class="selection-grid">
                 <label>
+                  Code
+                  <select id="code" name="code" required>
+                    <option value="">Select a code</option>
+                  </select>
+                </label>
+                <label>
                   Player
                   <select id="player" name="player" required>
                     <option value="">Select a player</option>
@@ -93,7 +99,7 @@
                 <div class="score-controls" id="score-controls"></div>
                 <div class="score-total">
                   <span>Assessment score</span>
-                  <strong id="score-total">— / 2</strong>
+                  <strong id="score-total">—</strong>
                 </div>
               </div>
 
@@ -124,6 +130,12 @@
                 </select>
               </label>
               <label>
+                <span class="visually-hidden">Filter by code</span>
+                <select id="code-filter">
+                  <option value="">All codes</option>
+                </select>
+              </label>
+              <label>
                 <span class="visually-hidden">Filter by skill</span>
                 <select id="skill-filter">
                   <option value="">All skills</option>
@@ -135,6 +147,7 @@
                 <thead>
                   <tr>
                     <th scope="col">Player</th>
+                    <th scope="col">Code</th>
                     <th scope="col">Skill</th>
                     <th scope="col">Score</th>
                     <th scope="col">Recorded</th>
@@ -142,7 +155,7 @@
                   </tr>
                 </thead>
                 <tbody id="history-body">
-                  <tr><td class="empty-state" colspan="5">Loading scores…</td></tr>
+                  <tr><td class="empty-state" colspan="6">Loading scores…</td></tr>
                 </tbody>
               </table>
             </div>
@@ -154,7 +167,7 @@
               <div>
                 <p class="eyebrow">Admin only</p>
                 <h2 id="admin-title">Admin tools</h2>
-                <p class="admin-description">Export the assessment data or reset scores before a new challenge session.</p>
+                <p class="admin-description">Export assessment data or reset scores across both codes before a new challenge session.</p>
               </div>
               <div class="admin-actions">
                 <button class="button button-secondary" id="export-button" type="button">Export CSV</button>
