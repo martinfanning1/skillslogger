@@ -272,12 +272,14 @@ function setConnectionStatus(text, connected = false) {
 function showSignedIn() {
   elements.loginPanel.hidden = true;
   elements.appPanel.hidden = false;
+  elements.signOutButton.hidden = false;
   setConnectionStatus("Shared log connected", true);
 }
 
 function showSignedOut() {
   elements.loginPanel.hidden = false;
   elements.appPanel.hidden = true;
+  elements.signOutButton.hidden = true;
   setConnectionStatus("Sign-in required");
 }
 
