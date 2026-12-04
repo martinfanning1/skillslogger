@@ -6,16 +6,16 @@ The coach-facing [How to use guide](./how-to.html) includes illustrated steps fo
 
 ## Assessment format
 
-- **Dribble:** record whether the player dribbled out correctly and returned correctly (1 point each).
-- **Ground Strike – Stationary Position:** record two attempts (1 point for each goal).
-- **Chest Catch:** record two attempts (1 point for each catch).
+- Coaches select **Hurling** or **Gaelic Football** first; the skill menu then shows only skills for that code.
+- **Hurling:** Dribble (2 points maximum), Ground Strike – Stationary Position (2 points maximum), and Chest Catch (2 points maximum).
+- **Gaelic Football:** Punt Kick (three attempts with each foot), Body Catch (six attempts), and Hand Pass (three attempts with each hand). Each successful attempt is worth one point, for a maximum of 6 per skill.
 
-Each assessment is saved with the player, skill, score breakdown, total, and timestamp. Coaches can edit a recorded assessment; every change keeps the before-and-after values, time, and account in a viewable audit history. If two coaches edit the same assessment at once, the app detects the conflict rather than silently overwriting the first change. An administrator can use **Export CSV** to download the complete current dataset for importing into another system. The CSV includes a `success_rate_percent` column, calculated as total points divided by maximum points (for example, `1 / 2` exports as `50%`).
+Each assessment is saved with the player, code, skill, score breakdown, total, and timestamp. The recent-assessments view can be filtered by player, code, and skill. Coaches can edit a recorded assessment; every change keeps the before-and-after values, time, and account in a viewable audit history. If two coaches edit the same assessment at once, the app detects the conflict rather than silently overwriting the first change. An administrator can use **Export CSV** to download the complete current dataset for importing into another system. The CSV includes the code and up to six attempt columns, plus `success_rate_percent` (for example, `3 / 6` exports as `50%`).
 
 ## Set up the shared database
 
 1. Create a free Supabase project.
-2. In the Supabase SQL Editor, run the contents of [`supabase.sql`](./supabase.sql). If you already ran an earlier version, run the updated script again to add the protected roster, editing, audit history, and admin-only reset.
+2. In the Supabase SQL Editor, run the contents of [`supabase.sql`](./supabase.sql). If you already ran an earlier version, rerun the updated script to add the code and Football fields. Existing assessment rows are migrated as Hurling; scores and edit history are preserved. Apply the SQL migration before deploying the updated app.
 3. Add the player names to the `public.players` table using the Supabase Table Editor. The app loads this roster only after sign-in; names are no longer bundled in its public JavaScript.
 4. In Supabase Authentication, disable public sign-ups and create an account for the coaches. Share the sign-in credentials privately.
 5. Copy the project URL and its **publishable** API key into [`config.js`](./config.js). The publishable key is intended for browser use; access is restricted by the database policies. Never use a secret or service-role key in this app.
@@ -31,7 +31,7 @@ select id from auth.users where email = 'admin@example.com'
 on conflict (user_id) do nothing;
 ```
 
-Only listed admins see **Reset assessment data**. Clearing requires downloading a CSV backup and typing `CLEAR ALL SCORES`; it permanently deletes assessments and their edit history, but leaves the player roster intact. If coaches share the same login, anyone with those credentials has the same admin access. Use an individual account for the administrator if reset access should be restricted to one person.
+Only listed admins see **Clear all scores**. Clearing requires downloading a CSV backup and typing `CLEAR ALL SCORES`; it permanently deletes assessments and their edit history, but leaves the player roster intact. If coaches share the same login, anyone with those credentials has the same admin access. Use an individual account for the administrator if reset access should be restricted to one person.
 
 The app and database are separate: GitHub Pages hosts the interface, while Supabase stores the shared scores. Keep Supabase backups enabled and only invite trusted assessors.
 

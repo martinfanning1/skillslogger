@@ -3,9 +3,16 @@ const SESSION_KEY = "gaa-skills-logger-session";
 const PAGE_SIZE = 1000;
 const CLEAR_CONFIRMATION_TEXT = "CLEAR ALL SCORES";
 
+const CODES = {
+  hurling: "Hurling",
+  football: "Gaelic Football",
+};
+
 const SKILLS = {
   dribble: {
+    code: "hurling",
     name: "Dribble",
+    maxPoints: 2,
     description:
       "Dribble through four cones, 1 metre apart, and back to the starting position. Players may only play the sliotar forward. Score 1 point for a correct dribble out and 1 point for a correct return.",
     scoreFields: [
@@ -14,7 +21,9 @@ const SKILLS = {
     ],
   },
   ground_strike: {
+    code: "hurling",
     name: "Ground Strike – Stationary Position",
+    maxPoints: 2,
     description:
       "Set up two cones 5 metres apart and a further cone 10 metres away. The player strikes two sliotars from their preferred side. Score 1 point for each goal.",
     scoreFields: [
@@ -23,12 +32,55 @@ const SKILLS = {
     ],
   },
   chest_catch: {
+    code: "hurling",
     name: "Chest Catch",
+    maxPoints: 2,
     description:
       "The player holds the hurley in one hand, throws the sliotar above their head with the other, and performs a chest catch as it drops. Score 1 point for each catch.",
     scoreFields: [
       { key: "attempt_1", label: "Attempt 1 · catch completed" },
       { key: "attempt_2", label: "Attempt 2 · catch completed" },
+    ],
+  },
+  football_punt_kick: {
+    code: "football",
+    name: "Punt Kick",
+    maxPoints: 6,
+    description:
+      "Mark a 2 metre-wide goal with two cones, 8 metres from the kick point. Complete three punt kicks with each foot (six total). The ball must pass through the goal without bouncing or rolling. Score 1 point for each goal.",
+    scoreFields: [
+      { key: "attempt_1", label: "Right foot · attempt 1" },
+      { key: "attempt_2", label: "Right foot · attempt 2" },
+      { key: "attempt_3", label: "Right foot · attempt 3" },
+      { key: "attempt_4", label: "Left foot · attempt 1" },
+      { key: "attempt_5", label: "Left foot · attempt 2" },
+      { key: "attempt_6", label: "Left foot · attempt 3" },
+    ],
+  },
+  football_body_catch: {
+    code: "football",
+    name: "Body Catch",
+    maxPoints: 6,
+    description:
+      "Throw the ball 1 metre above the player's head and catch it as it drops. Complete six attempts. Score 1 point for each successful catch.",
+    scoreFields: Array.from({ length: 6 }, (_, index) => ({
+      key: `attempt_${index + 1}`,
+      label: `Catch · attempt ${index + 1}`,
+    })),
+  },
+  football_hand_pass: {
+    code: "football",
+    name: "Hand Pass",
+    maxPoints: 6,
+    description:
+      "Stand at one cone and hand pass the ball through a target held by another player at a cone 5 metres away. Complete three attempts with each hand. Score 1 point for each pass through the target.",
+    scoreFields: [
+      { key: "attempt_1", label: "Left hand · attempt 1" },
+      { key: "attempt_2", label: "Left hand · attempt 2" },
+      { key: "attempt_3", label: "Left hand · attempt 3" },
+      { key: "attempt_4", label: "Right hand · attempt 1" },
+      { key: "attempt_5", label: "Right hand · attempt 2" },
+      { key: "attempt_6", label: "Right hand · attempt 3" },
     ],
   },
 };
@@ -38,6 +90,8 @@ const elements = {
   adminPanel: document.querySelector("#admin-panel"),
   authMessage: document.querySelector("#auth-message"),
   assessmentForm: document.querySelector("#assessment-form"),
+  code: document.querySelector("#code"),
+  codeFilter: document.querySelector("#code-filter"),
   cancelClearDataButton: document.querySelector("#cancel-clear-data-button"),
   cancelClearDataTop: document.querySelector("#cancel-clear-data-top"),
   cancelEditButton: document.querySelector("#cancel-edit-button"),
@@ -191,17 +245,23 @@ function populateSelect(select, options, placeholder) {
 
 function initializeSelects() {
   populateSelect(elements.player, [], "Select a player");
-  populateSelect(
-    elements.skill,
-    Object.entries(SKILLS).map(([id, skill]) => [id, skill.name]),
-    "Select a skill",
-  );
+  populateSelect(elements.code, Object.entries(CODES).map(([id, name]) => [id, name]), "Select a code");
+  updateSkillOptions();
   populateSelect(elements.playerFilter, [], "All players");
+  populateSelect(elements.codeFilter, Object.entries(CODES).map(([id, name]) => [id, name]), "All codes");
   populateSelect(
     elements.skillFilter,
-    Object.entries(SKILLS).map(([id, skill]) => [id, skill.name]),
+    Object.entries(SKILLS).map(([id, skill]) => [id, `${CODES[skill.code]} · ${skill.name}`]),
     "All skills",
   );
+}
+
+function updateSkillOptions() {
+  const options = Object.entries(SKILLS)
+    .filter(([, skill]) => !elements.code.value || skill.code === elements.code.value)
+    .map(([id, skill]) => [id, skill.name]);
+  populateSelect(elements.skill, options, elements.code.value ? "Select a skill" : "Choose a code first");
+  elements.skill.disabled = !elements.code.value;
 }
 
 function setConnectionStatus(text, connected = false) {
@@ -266,35 +326,42 @@ function selectedScores() {
 
 function updateTotal() {
   const scores = selectedScores();
-  if (!scores) {
-    elements.scoreTotal.textContent = "— / 2";
+  const skill = SKILLS[elements.skill.value];
+  if (!scores || !skill || skill.code !== elements.code.value) {
+    elements.scoreTotal.textContent = skill ? `— / ${skill.maxPoints}` : "—";
     elements.saveButton.disabled = true;
     return;
   }
   const total = Object.values(scores).reduce((sum, score) => sum + score, 0);
-  elements.scoreTotal.textContent = `${total} / 2`;
-  elements.saveButton.disabled = !elements.player.value;
+  elements.scoreTotal.textContent = `${total} / ${skill.maxPoints}`;
+  elements.saveButton.disabled = !elements.player.value || !elements.code.value;
 }
 
 function updateSkill() {
   const skill = SKILLS[elements.skill.value];
   elements.skillDetails.hidden = !skill;
   elements.saveButton.disabled = true;
-  elements.scoreTotal.textContent = "— / 2";
+  elements.scoreTotal.textContent = skill ? `— / ${skill.maxPoints}` : "—";
   if (!skill) {
     elements.scoreControls.replaceChildren();
     return;
   }
   elements.scoreName.textContent = skill.name;
   elements.scoreDescription.textContent = skill.description;
-  elements.maxScore.textContent = "Maximum 2 points";
+  elements.maxScore.textContent = `Maximum ${skill.maxPoints} points`;
   renderScoreControls(skill);
+}
+
+function updateCode() {
+  updateSkillOptions();
+  updateSkill();
 }
 
 function stopEditing() {
   editingAssessmentId = null;
   editingAssessmentRevision = null;
   elements.assessmentForm.reset();
+  updateSkillOptions();
   updateSkill();
   elements.saveButton.textContent = "Save assessment";
   elements.cancelEditButton.hidden = true;
@@ -311,6 +378,8 @@ function startEditing(assessment) {
   editingAssessmentId = assessment.id;
   editingAssessmentRevision = assessment.revision;
   elements.player.value = assessment.player_name;
+  elements.code.value = assessment.code;
+  updateSkillOptions();
   elements.skill.value = assessment.skill_id;
   updateSkill();
   for (const field of skill.scoreFields) {
@@ -321,7 +390,7 @@ function startEditing(assessment) {
   updateTotal();
   elements.saveButton.textContent = "Update assessment";
   elements.cancelEditButton.hidden = false;
-  setMessage(elements.saveMessage, `Editing ${assessment.player_name} · ${skill.name}.`);
+  setMessage(elements.saveMessage, `Editing ${assessment.player_name} · ${CODES[skill.code]} · ${skill.name}.`);
   document.querySelector(".entry-panel").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
@@ -329,7 +398,7 @@ function formatScore(assessment) {
   const skill = SKILLS[assessment.skill_id];
   if (!skill) return "Unknown skill";
   const breakdown = skill.scoreFields
-    .map((field) => `${field.label.replace(/ · .+$/, "")}: ${assessment.scores[field.key] ?? 0}`)
+    .map((field) => `${field.label}: ${assessment.scores[field.key] ?? 0}`)
     .join(" · ");
   return `${assessment.total_points} / ${assessment.max_points}<span class="score-breakdown">${escapeHtml(breakdown)}</span>`;
 }
@@ -339,10 +408,11 @@ function formatAuditSnapshot(entry, prefix) {
   const skill = SKILLS[skillId];
   const scores = entry[`${prefix}_scores`] ?? {};
   const breakdown = skill
-    ? skill.scoreFields.map((field) => `${field.label.replace(/ · .+$/, "")}: ${scores[field.key] ?? 0}`).join(" · ")
+    ? skill.scoreFields.map((field) => `${field.label}: ${scores[field.key] ?? 0}`).join(" · ")
     : "";
   return [
     entry[`${prefix}_player_name`],
+    CODES[entry[`${prefix}_code`]] ?? entry[`${prefix}_code`],
     skill?.name ?? skillId,
     `${entry[`${prefix}_total_points`] ?? 0} / ${entry[`${prefix}_max_points`] ?? 2}`,
     breakdown,
@@ -373,16 +443,18 @@ function formatDate(value) {
 
 function renderHistory() {
   const playerFilter = elements.playerFilter.value;
+  const codeFilter = elements.codeFilter.value;
   const skillFilter = elements.skillFilter.value;
   const filtered = assessments.filter((assessment) =>
     (!playerFilter || assessment.player_name === playerFilter)
+    && (!codeFilter || assessment.code === codeFilter)
     && (!skillFilter || assessment.skill_id === skillFilter));
 
   elements.historyCount.textContent = `${filtered.length} shown · ${assessments.length} recent records loaded`;
   if (filtered.length === 0) {
     const row = document.createElement("tr");
     const cell = document.createElement("td");
-    cell.colSpan = 5;
+    cell.colSpan = 6;
     cell.className = "empty-state";
     cell.textContent = assessments.length ? "No assessments match these filters." : "No assessments have been recorded yet.";
     row.append(cell);
@@ -394,6 +466,8 @@ function renderHistory() {
     const row = document.createElement("tr");
     const player = document.createElement("td");
     player.textContent = assessment.player_name;
+    const code = document.createElement("td");
+    code.textContent = CODES[assessment.code] ?? assessment.code;
     const skill = document.createElement("td");
     skill.textContent = SKILLS[assessment.skill_id]?.name ?? assessment.skill_id;
     const score = document.createElement("td");
@@ -424,19 +498,20 @@ function renderHistory() {
     historyButton.addEventListener("click", () => showEditHistory(assessment));
     actionButtons.append(editButton, historyButton);
     actions.append(actionButtons);
-    row.append(player, skill, score, date, actions);
+    row.append(player, code, skill, score, date, actions);
     return row;
   });
   elements.historyBody.replaceChildren(...rows);
 }
 
 async function showEditHistory(assessment) {
-  elements.historyDialogTitle.textContent = `${assessment.player_name} · ${SKILLS[assessment.skill_id]?.name ?? assessment.skill_id}`;
+  const skill = SKILLS[assessment.skill_id];
+  elements.historyDialogTitle.textContent = `${assessment.player_name} · ${CODES[assessment.code] ?? assessment.code} · ${skill?.name ?? assessment.skill_id}`;
   elements.historyDialogBody.textContent = "Loading change history…";
   elements.historyDialog.showModal();
   try {
     const query = new URLSearchParams({
-      select: "changed_at,changed_by_email,previous_player_name,previous_skill_id,previous_scores,previous_total_points,previous_max_points,new_player_name,new_skill_id,new_scores,new_total_points,new_max_points",
+      select: "changed_at,changed_by_email,previous_player_name,previous_code,previous_skill_id,previous_scores,previous_total_points,previous_max_points,new_player_name,new_code,new_skill_id,new_scores,new_total_points,new_max_points",
       assessment_id: `eq.${assessment.id}`,
       order: "changed_at.desc",
     });
@@ -470,7 +545,7 @@ async function showEditHistory(assessment) {
 async function loadAssessments() {
   elements.historyCount.textContent = "Loading scores…";
   const result = await databaseRequest(
-    "skill_assessments?select=id,created_at,updated_at,revision,player_name,skill_id,scores,total_points,max_points&order=created_at.desc&limit=500",
+    "skill_assessments?select=id,created_at,updated_at,revision,player_name,code,skill_id,scores,total_points,max_points&order=created_at.desc&limit=500",
   );
   assessments = result;
   renderHistory();
@@ -510,11 +585,12 @@ function setBusy(button, busy, busyText, readyText) {
 function buildCsv(rows) {
   const headers = [
     "player_name",
+    "code",
     "skill",
-    "score_1_label",
-    "score_1",
-    "score_2_label",
-    "score_2",
+    ...Array.from({ length: 6 }, (_, index) => [
+      `score_${index + 1}_label`,
+      `score_${index + 1}`,
+    ]).flat(),
     "total_points",
     "max_points",
     "success_rate_percent",
@@ -533,11 +609,12 @@ function buildCsv(rows) {
       : "";
     return [
       row.player_name,
+      CODES[row.code] ?? row.code,
       skill?.name ?? row.skill_id,
-      fields[0]?.label ?? "",
-      row.scores?.[fields[0]?.key] ?? "",
-      fields[1]?.label ?? "",
-      row.scores?.[fields[1]?.key] ?? "",
+      ...Array.from({ length: 6 }, (_, index) => [
+        fields[index]?.label ?? "",
+        row.scores?.[fields[index]?.key] ?? "",
+      ]).flat(),
       row.total_points,
       row.max_points,
       successRate,
@@ -557,7 +634,7 @@ async function exportAllAssessments() {
   const rows = [];
   for (let offset = 0; ; offset += PAGE_SIZE) {
     const page = await databaseRequest(
-      `skill_assessments?select=id,created_at,updated_at,revision,player_name,skill_id,scores,total_points,max_points&order=created_at.asc,id.asc&limit=${PAGE_SIZE}&offset=${offset}`,
+      `skill_assessments?select=id,created_at,updated_at,revision,player_name,code,skill_id,scores,total_points,max_points&order=created_at.asc,id.asc&limit=${PAGE_SIZE}&offset=${offset}`,
     );
     rows.push(...page);
     if (page.length < PAGE_SIZE) break;
@@ -697,8 +774,10 @@ elements.signOutButton.addEventListener("click", async () => {
 });
 
 elements.skill.addEventListener("change", updateSkill);
+elements.code.addEventListener("change", updateCode);
 elements.player.addEventListener("change", updateTotal);
 elements.playerFilter.addEventListener("change", renderHistory);
+elements.codeFilter.addEventListener("change", renderHistory);
 elements.skillFilter.addEventListener("change", renderHistory);
 elements.cancelEditButton.addEventListener("click", stopEditing);
 elements.closeHistoryButton.addEventListener("click", () => elements.historyDialog.close());
@@ -713,18 +792,20 @@ elements.assessmentForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   setMessage(elements.saveMessage, "");
   const scores = selectedScores();
-  if (!elements.player.value || !elements.skill.value || !scores) {
-    setMessage(elements.saveMessage, "Select a player, skill, and score for every attempt.", "error");
+  const skill = SKILLS[elements.skill.value];
+  if (!elements.player.value || !elements.code.value || !skill || skill.code !== elements.code.value || !scores) {
+    setMessage(elements.saveMessage, "Select a player, code, skill, and score for every attempt.", "error");
     return;
   }
 
   const total = Object.values(scores).reduce((sum, score) => sum + score, 0);
   const record = {
     player_name: elements.player.value,
+    code: elements.code.value,
     skill_id: elements.skill.value,
     scores,
     total_points: total,
-    max_points: 2,
+    max_points: skill.maxPoints,
   };
   const assessmentId = editingAssessmentId;
   const expectedRevision = editingAssessmentRevision;
@@ -763,7 +844,7 @@ elements.assessmentForm.addEventListener("submit", async (event) => {
     setMessage(elements.saveMessage, error.message, "error");
   } finally {
     elements.saveButton.textContent = editingAssessmentId ? "Update assessment" : "Save assessment";
-    elements.saveButton.disabled = !selectedScores() || !elements.player.value;
+    elements.saveButton.disabled = !selectedScores() || !elements.player.value || !elements.code.value;
   }
 });
 

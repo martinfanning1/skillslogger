@@ -468,15 +468,16 @@ main {
   letter-spacing: -0.03em;
 }
 
-.login-form,
 .selection-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
 }
 
 .login-form {
+  display: grid;
   grid-template-columns: 1fr;
+  gap: 16px;
   max-width: 380px;
 }
 
@@ -778,7 +779,7 @@ button:focus-visible {
 
 .filter-row {
   display: grid;
-  grid-template-columns: minmax(180px, 1fr) minmax(180px, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
   margin-bottom: 14px;
 }
@@ -831,6 +832,7 @@ td:first-child {
   color: var(--green-800);
   font-weight: 800;
   white-space: nowrap;
+  min-width: 210px;
 }
 
 .score-breakdown {
@@ -839,6 +841,7 @@ td:first-child {
   color: var(--muted);
   font-size: 10px;
   font-weight: 500;
+  white-space: normal;
 }
 
 .date-cell {
@@ -1184,7 +1187,8 @@ footer {
   }
 
   .selection-grid,
-  .score-controls {
+  .score-controls,
+  .filter-row {
     grid-template-columns: 1fr;
   }
 
