@@ -49,12 +49,12 @@ const SKILLS = {
     description:
       "Mark a 2 metre-wide goal with two cones, 8 metres from the kick point. Complete three punt kicks with each foot (six total). The ball must pass through the goal without bouncing or rolling. Score 1 point for each goal.",
     scoreFields: [
-      { key: "attempt_1", label: "Right foot · attempt 1" },
-      { key: "attempt_2", label: "Right foot · attempt 2" },
-      { key: "attempt_3", label: "Right foot · attempt 3" },
       { key: "attempt_4", label: "Left foot · attempt 1" },
+      { key: "attempt_1", label: "Right foot · attempt 1" },
       { key: "attempt_5", label: "Left foot · attempt 2" },
+      { key: "attempt_2", label: "Right foot · attempt 2" },
       { key: "attempt_6", label: "Left foot · attempt 3" },
+      { key: "attempt_3", label: "Right foot · attempt 3" },
     ],
   },
   football_body_catch: {
@@ -76,10 +76,10 @@ const SKILLS = {
       "Stand at one cone and hand pass the ball through a target held by another player at a cone 5 metres away. Complete three attempts with each hand. Score 1 point for each pass through the target.",
     scoreFields: [
       { key: "attempt_1", label: "Left hand · attempt 1" },
-      { key: "attempt_2", label: "Left hand · attempt 2" },
-      { key: "attempt_3", label: "Left hand · attempt 3" },
       { key: "attempt_4", label: "Right hand · attempt 1" },
+      { key: "attempt_2", label: "Left hand · attempt 2" },
       { key: "attempt_5", label: "Right hand · attempt 2" },
+      { key: "attempt_3", label: "Left hand · attempt 3" },
       { key: "attempt_6", label: "Right hand · attempt 3" },
     ],
   },
